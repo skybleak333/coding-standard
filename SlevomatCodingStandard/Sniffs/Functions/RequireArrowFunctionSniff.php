@@ -51,6 +51,12 @@ class RequireArrowFunctionSniff implements Sniff
 			return;
 		}
 
+		$pointerAfterReturn = TokenHelper::findNextEffective($phpcsFile, $returnPointer + 1);
+		if ($tokens[$pointerAfterReturn]['code'] === T_SEMICOLON) {
+			// Arrow function always returns a value
+			return;
+		}
+
 		$usePointer = TokenHelper::findNextEffective($phpcsFile, $tokens[$closurePointer]['parenthesis_closer'] + 1);
 		if ($tokens[$usePointer]['code'] === T_USE && TokenHelper::findNext(
 			$phpcsFile,

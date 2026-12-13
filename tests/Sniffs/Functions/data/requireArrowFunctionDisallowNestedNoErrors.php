@@ -19,3 +19,11 @@ $c = function () {
 $d = function () {
 	return fn () => true;
 };
+
+function () {
+	return;
+};
+
+function () {
+	return /* nothing */ ;
+};
