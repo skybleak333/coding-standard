@@ -257,6 +257,12 @@ class EarlyExitSniff implements Sniff
 			return;
 		}
 
+		$pointerAfterScopeOpener = TokenHelper::findNextNonWhitespace($phpcsFile, $tokens[$ifPointer]['scope_opener'] + 1);
+		if ($pointerAfterScopeOpener === $tokens[$ifPointer]['scope_closer']) {
+			// Nothing to be moved out of the condition
+			return;
+		}
+
 		$nextPointer = TokenHelper::findNextNonWhitespace($phpcsFile, $tokens[$ifPointer]['scope_closer'] + 1);
 		if ($nextPointer === null || $tokens[$nextPointer]['code'] !== T_CLOSE_CURLY_BRACKET) {
 			return;

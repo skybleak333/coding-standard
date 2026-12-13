@@ -230,3 +230,15 @@ function functionInElseIf()
 		}
 	}
 }
+
+// Empty if
+function () {
+	doSomething();
+	if (doSomethingElse()) {}
+};
+
+foreach ($items as $item) {
+	doSomething();
+	if (doSomethingElse()) {
+	}
+}
