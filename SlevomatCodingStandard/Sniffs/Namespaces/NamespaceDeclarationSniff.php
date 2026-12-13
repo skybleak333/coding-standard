@@ -5,11 +5,13 @@ namespace SlevomatCodingStandard\Sniffs\Namespaces;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use SlevomatCodingStandard\Helpers\FixerHelper;
+use SlevomatCodingStandard\Helpers\NamespaceHelper;
 use SlevomatCodingStandard\Helpers\TokenHelper;
 use function array_key_exists;
 use function sprintf;
 use function strlen;
 use const T_NAMESPACE;
+use const T_OPEN_CURLY_BRACKET;
 use const T_SEMICOLON;
 use const T_WHITESPACE;
 
@@ -114,11 +116,18 @@ class NamespaceDeclarationSniff implements Sniff
 			return;
 		}
 
-		$fix = $phpcsFile->addFixableError(
+		$errorParameters = [
 			'Bracketed syntax for namespaces is disallowed.',
 			$namespacePointer,
 			self::CODE_DISALLOWED_BRACKETED_SYNTAX,
-		);
+		];
+
+		if ($this->containsGlobalNamespace($phpcsFile)) {
+			$phpcsFile->addError(...$errorParameters);
+			return;
+		}
+
+		$fix = $phpcsFile->addFixableError(...$errorParameters);
 
 		if (!$fix) {
 			return;
@@ -128,6 +137,23 @@ class NamespaceDeclarationSniff implements Sniff
 		FixerHelper::replace($phpcsFile, $tokens[$namespacePointer]['scope_opener'], ';');
 		FixerHelper::replace($phpcsFile, $tokens[$namespacePointer]['scope_closer'], '');
 		$phpcsFile->fixer->endChangeset();
+	}
+
+	/**
+	 * "namespace { }" has no equivalent without brackets, and both syntaxes cannot be mixed in one file
+	 */
+	private function containsGlobalNamespace(File $phpcsFile): bool
+	{
+		$tokens = $phpcsFile->getTokens();
+
+		foreach (NamespaceHelper::getAllNamespacesPointers($phpcsFile) as $namespacePointer) {
+			$pointerAfterNamespace = TokenHelper::findNextEffective($phpcsFile, $namespacePointer + 1);
+			if ($tokens[$pointerAfterNamespace]['code'] === T_OPEN_CURLY_BRACKET) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 }
